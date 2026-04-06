@@ -1,0 +1,182 @@
+export interface HealthInputs {
+  gender: 'male' | 'female';
+  age: number;
+  heightCm: number;
+  weightKg: number;
+  activityLevel: 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
+  goal: 'lose' | 'maintain' | 'gain';
+  waistCm?: number;
+}
+
+export interface HealthResults {
+  bmi: number;
+  bmiCategory: string;
+  bmr: number;
+  tdee: number;
+  lbm: number;
+  lbmPercent: number;
+  fatPercent: number;
+  ibw: number;
+  ibwLow: number;
+  ibwHigh: number;
+  targetCalories: number;
+  proteinG: number;
+  fatG: number;
+  carbsG: number;
+  proteinCal: number;
+  fatCal: number;
+  carbsCal: number;
+  waterLiters: number;
+  waterMl: number;
+  whr?: number;
+  whrRisk?: string;
+  healthTip: string;
+}
+
+const ACTIVITY_MULTIPLIERS = {
+  sedentary: 1.2,
+  light: 1.375,
+  moderate: 1.55,
+  active: 1.725,
+  very_active: 1.9,
+};
+
+const WATER_BONUS = {
+  sedentary: 0,
+  light: 0.35,
+  moderate: 0.5,
+  active: 0.7,
+  very_active: 1.0,
+};
+
+export function calculateAll(inputs: HealthInputs): HealthResults {
+  const { gender, age, heightCm, weightKg, activityLevel, goal, waistCm } = inputs;
+  const heightM = heightCm / 100;
+
+  // BMI
+  const bmi = weightKg / (heightM * heightM);
+  let bmiCategory = 'Normal';
+  if (bmi < 18.5) bmiCategory = 'Underweight';
+  else if (bmi < 25) bmiCategory = 'Normal';
+  else if (bmi < 30) bmiCategory = 'Overweight';
+  else bmiCategory = 'Obese';
+
+  // BMR (Mifflin-St Jeor)
+  const bmr = gender === 'male'
+    ? (10 * weightKg) + (6.25 * heightCm) - (5 * age) + 5
+    : (10 * weightKg) + (6.25 * heightCm) - (5 * age) - 161;
+
+  // TDEE
+  const tdee = bmr * ACTIVITY_MULTIPLIERS[activityLevel];
+
+  // LBM (Boer)
+  const lbm = gender === 'male'
+    ? (0.407 * weightKg) + (0.267 * heightCm) - 19.2
+    : (0.252 * weightKg) + (0.473 * heightCm) - 48.3;
+  const lbmPercent = (lbm / weightKg) * 100;
+  const fatPercent = 100 - lbmPercent;
+
+  // IBW (Devine)
+  const heightInches = heightCm / 2.54;
+  let ibw: number;
+  if (heightInches <= 60) {
+    ibw = gender === 'male' ? 50 : 45.5;
+  } else {
+    ibw = gender === 'male'
+      ? 50 + 2.3 * (heightInches - 60)
+      : 45.5 + 2.3 * (heightInches - 60);
+  }
+  const ibwLow = ibw * 0.9;
+  const ibwHigh = ibw * 1.1;
+
+  // Macros
+  let targetCalories = tdee;
+  if (goal === 'lose') targetCalories = tdee - 300;
+  else if (goal === 'gain') targetCalories = tdee + 300;
+
+  const proteinG = 2.0 * weightKg;
+  const proteinCal = proteinG * 4;
+  const fatCal = targetCalories * 0.25;
+  const fatG = fatCal / 9;
+  const carbsCal = targetCalories - proteinCal - fatCal;
+  const carbsG = Math.max(0, carbsCal / 4);
+
+  // Water
+  const waterBase = weightKg * 0.033;
+  const waterLiters = waterBase + WATER_BONUS[activityLevel];
+  const waterMl = Math.round(waterLiters * 1000);
+
+  // WHtR
+  let whr: number | undefined;
+  let whrRisk: string | undefined;
+  if (waistCm) {
+    whr = waistCm / heightCm;
+    if (whr <= 0.5) whrRisk = 'Healthy';
+    else if (whr <= 0.59) whrRisk = 'Moderate Risk';
+    else whrRisk = 'High Risk';
+  }
+
+  // Health tip
+  const healthTip = generateHealthTip(bmiCategory, goal, activityLevel);
+
+  return {
+    bmi: Math.round(bmi * 10) / 10,
+    bmiCategory,
+    bmr: Math.round(bmr),
+    tdee: Math.round(tdee),
+    lbm: Math.round(lbm * 10) / 10,
+    lbmPercent: Math.round(lbmPercent * 10) / 10,
+    fatPercent: Math.round(fatPercent * 10) / 10,
+    ibw: Math.round(ibw * 10) / 10,
+    ibwLow: Math.round(ibwLow * 10) / 10,
+    ibwHigh: Math.round(ibwHigh * 10) / 10,
+    targetCalories: Math.round(targetCalories),
+    proteinG: Math.round(proteinG),
+    fatG: Math.round(fatG),
+    carbsG: Math.round(carbsG),
+    proteinCal: Math.round(proteinCal),
+    fatCal: Math.round(fatCal),
+    carbsCal: Math.round(carbsCal),
+    waterLiters: Math.round(waterLiters * 10) / 10,
+    waterMl,
+    whr: whr ? Math.round(whr * 1000) / 1000 : undefined,
+    whrRisk,
+    healthTip,
+  };
+}
+
+function generateHealthTip(bmiCategory: string, goal: string, activity: string): string {
+  if (bmiCategory === 'Underweight') {
+    return "Your BMI suggests you're underweight. Focus on nutrient-dense meals with adequate protein and healthy fats to build a stronger foundation. Consider consulting a nutritionist for a personalized plan.";
+  }
+  if (bmiCategory === 'Normal' && goal === 'gain') {
+    return "Your BMI is in the normal range — great foundation! To build muscle efficiently, hit your protein targets daily and stay consistent with progressive resistance training.";
+  }
+  if (bmiCategory === 'Normal' && goal === 'lose') {
+    return "You're already at a healthy weight. A slight caloric deficit combined with strength training will help you lean out while preserving muscle mass.";
+  }
+  if (bmiCategory === 'Normal') {
+    return "Your BMI is in the healthy range — keep it up! Maintain your current habits and focus on consistent hydration and balanced macros for long-term wellness.";
+  }
+  if (bmiCategory === 'Overweight' && activity === 'sedentary') {
+    return "Your BMI is slightly above the normal range. Even light daily activity like walking 30 minutes can make a significant difference. Pair it with mindful eating for best results.";
+  }
+  if (bmiCategory === 'Overweight') {
+    return "Your BMI is in the overweight range, but your active lifestyle is a strong advantage. Focus on hitting your calorie and protein targets to optimize your body composition.";
+  }
+  return "Your BMI indicates obesity, but every journey starts with a single step. Focus on sustainable changes — small caloric deficits, regular movement, and adequate hydration will compound over time.";
+}
+
+export const ACTIVITY_LABELS: Record<string, string> = {
+  sedentary: 'Sedentary',
+  light: 'Lightly Active',
+  moderate: 'Moderately Active',
+  active: 'Very Active',
+  very_active: 'Extra Active',
+};
+
+export const GOAL_LABELS: Record<string, string> = {
+  lose: 'Lose Fat',
+  maintain: 'Maintain',
+  gain: 'Gain Muscle',
+};
