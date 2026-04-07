@@ -1,5 +1,6 @@
 import { Activity, Brain, Droplets, Flame, Heart, Scale, Target, Ruler } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { QRCodeCanvas } from 'qrcode.react';
 
 interface LandingPageProps {
   onGetStarted: () => void;
@@ -13,7 +14,7 @@ const features = [
   { icon: Target, label: 'IBW', desc: 'Ideal Body Weight' },
   { icon: Heart, label: 'Macros', desc: 'Daily Macro Split' },
   { icon: Droplets, label: 'Hydration', desc: 'Water Intake' },
-  { icon: Ruler, label: 'WHtR', desc: 'Waist-to-Height Ratio' },
+  { icon: Ruler, label: 'WHtR', desc: 'Waist to Height Ratio' },
 ];
 
 export default function LandingPage({ onGetStarted }: LandingPageProps) {
@@ -33,8 +34,11 @@ export default function LandingPage({ onGetStarted }: LandingPageProps) {
           <h1 className="font-heading text-4xl sm:text-5xl md:text-6xl font-bold text-primary glow-text tracking-wider">
             BODY<span className="text-foreground">MATRIX</span>
           </h1>
+          <h2 className="font-heading text-xl sm:text-2xl font-semibold text-accent tracking-wide">
+            Smart Health Tracker
+          </h2>
           <p className="text-muted-foreground text-lg sm:text-xl max-w-xl mx-auto leading-relaxed">
-            Your personal health calculator. Get instant insights into your body composition, metabolism, and nutrition — all in one place.
+            Your personal health calculator. Get instant insights into your body composition, metabolism, and nutrition, all in one place.
           </p>
         </div>
 
@@ -61,6 +65,21 @@ export default function LandingPage({ onGetStarted }: LandingPageProps) {
               <span className="text-xs text-muted-foreground">{f.desc}</span>
             </div>
           ))}
+        </div>
+
+        {/* QR Code Section */}
+        <div className="animate-fade-up flex flex-col items-center gap-3" style={{ animationDelay: '600ms' }}>
+          <h3 className="font-heading text-lg font-bold text-accent">Scan Me</h3>
+          <div className="glass-card p-4 inline-block">
+            <QRCodeCanvas
+              value="https://body-matrix-app.lovable.app/"
+              size={160}
+              bgColor="transparent"
+              fgColor="hsl(175, 80%, 50%)"
+              level="M"
+            />
+          </div>
+          <p className="text-sm text-muted-foreground">Scan to access on a different device</p>
         </div>
       </div>
 

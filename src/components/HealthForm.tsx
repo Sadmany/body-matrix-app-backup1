@@ -31,6 +31,66 @@ export default function HealthForm({ onCalculate, onBack }: HealthFormProps) {
 
   const totalSteps = 7;
 
+  // Sync helpers
+  const handleHeightCmChange = (val: string) => {
+    setHeightCm(val);
+    if (val) {
+      const totalInches = Number(val) / 2.54;
+      setHeightFt(String(Math.floor(totalInches / 12)));
+      setHeightIn(String(Math.round(totalInches % 12)));
+    } else {
+      setHeightFt('');
+      setHeightIn('');
+    }
+  };
+
+  const handleHeightFtInChange = (ft: string, inches: string) => {
+    setHeightFt(ft);
+    setHeightIn(inches);
+    const totalCm = (Number(ft || 0) * 30.48) + (Number(inches || 0) * 2.54);
+    if (ft || inches) {
+      setHeightCm(String(Math.round(totalCm * 10) / 10));
+    } else {
+      setHeightCm('');
+    }
+  };
+
+  const handleWeightKgChange = (val: string) => {
+    setWeightKg(val);
+    if (val) {
+      setWeightLbs(String(Math.round(Number(val) * 2.2046 * 10) / 10));
+    } else {
+      setWeightLbs('');
+    }
+  };
+
+  const handleWeightLbsChange = (val: string) => {
+    setWeightLbs(val);
+    if (val) {
+      setWeightKg(String(Math.round(Number(val) / 2.2046 * 10) / 10));
+    } else {
+      setWeightKg('');
+    }
+  };
+
+  const handleWaistCmChange = (val: string) => {
+    setWaistCm(val);
+    if (val) {
+      setWaistIn(String(Math.round(Number(val) / 2.54 * 10) / 10));
+    } else {
+      setWaistIn('');
+    }
+  };
+
+  const handleWaistInChange = (val: string) => {
+    setWaistIn(val);
+    if (val) {
+      setWaistCm(String(Math.round(Number(val) * 2.54 * 10) / 10));
+    } else {
+      setWaistCm('');
+    }
+  };
+
   const validate = useCallback((): boolean => {
     setError('');
     if (step === 1) {
@@ -89,10 +149,10 @@ export default function HealthForm({ onCalculate, onBack }: HealthFormProps) {
 
   const activities = [
     { value: 'sedentary', label: 'Sedentary', desc: 'Little or no exercise' },
-    { value: 'light', label: 'Light', desc: '1–3 days/week' },
-    { value: 'moderate', label: 'Moderate', desc: '3–5 days/week' },
-    { value: 'active', label: 'Active', desc: '6–7 days/week' },
-    { value: 'very_active', label: 'Very Active', desc: 'Physical job or 2x/day' },
+    { value: 'light', label: 'Light', desc: '1 to 3 days per week' },
+    { value: 'moderate', label: 'Moderate', desc: '3 to 5 days per week' },
+    { value: 'active', label: 'Active', desc: '6 to 7 days per week' },
+    { value: 'very_active', label: 'Very Active', desc: 'Physical job or twice daily' },
   ] as const;
 
   const goals = [
@@ -131,7 +191,7 @@ export default function HealthForm({ onCalculate, onBack }: HealthFormProps) {
     // Step 1: Age
     <div key="age" className={`space-y-6 text-center ${animClass}`}>
       <h2 className="font-heading text-xl sm:text-2xl font-bold text-foreground">How old are you?</h2>
-      <input type="number" value={age} onChange={e => setAge(e.target.value)} placeholder="25"
+      <input type="number" value={age} onChange={e => setAge(e.target.value)} placeholder="0"
         className="w-32 mx-auto block text-center text-3xl font-mono font-bold bg-secondary border border-border rounded-xl py-3 px-4 text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-all" />
       <p className="text-sm text-muted-foreground">Years</p>
     </div>,
@@ -142,19 +202,19 @@ export default function HealthForm({ onCalculate, onBack }: HealthFormProps) {
       <UnitToggle value={heightUnit} onChange={setHeightUnit} />
       {heightUnit === 'metric' ? (
         <div className="flex items-end justify-center gap-2">
-          <input type="number" value={heightCm} onChange={e => setHeightCm(e.target.value)} placeholder="170"
+          <input type="number" value={heightCm} onChange={e => handleHeightCmChange(e.target.value)} placeholder="0"
             className="w-28 text-center text-3xl font-mono font-bold bg-secondary border border-border rounded-xl py-3 px-4 text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-all" />
           <span className="text-muted-foreground pb-3">cm</span>
         </div>
       ) : (
         <div className="flex items-end justify-center gap-3">
           <div className="flex items-end gap-1">
-            <input type="number" value={heightFt} onChange={e => setHeightFt(e.target.value)} placeholder="5"
+            <input type="number" value={heightFt} onChange={e => handleHeightFtInChange(e.target.value, heightIn)} placeholder="0"
               className="w-20 text-center text-3xl font-mono font-bold bg-secondary border border-border rounded-xl py-3 px-2 text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-all" />
             <span className="text-muted-foreground pb-3">ft</span>
           </div>
           <div className="flex items-end gap-1">
-            <input type="number" value={heightIn} onChange={e => setHeightIn(e.target.value)} placeholder="8"
+            <input type="number" value={heightIn} onChange={e => handleHeightFtInChange(heightFt, e.target.value)} placeholder="0"
               className="w-20 text-center text-3xl font-mono font-bold bg-secondary border border-border rounded-xl py-3 px-2 text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-all" />
             <span className="text-muted-foreground pb-3">in</span>
           </div>
@@ -169,8 +229,8 @@ export default function HealthForm({ onCalculate, onBack }: HealthFormProps) {
       <div className="flex items-end justify-center gap-2">
         <input type="number"
           value={weightUnit === 'metric' ? weightKg : weightLbs}
-          onChange={e => weightUnit === 'metric' ? setWeightKg(e.target.value) : setWeightLbs(e.target.value)}
-          placeholder={weightUnit === 'metric' ? '70' : '154'}
+          onChange={e => weightUnit === 'metric' ? handleWeightKgChange(e.target.value) : handleWeightLbsChange(e.target.value)}
+          placeholder="0"
           className="w-28 text-center text-3xl font-mono font-bold bg-secondary border border-border rounded-xl py-3 px-4 text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-all" />
         <span className="text-muted-foreground pb-3">{weightUnit === 'metric' ? 'kg' : 'lbs'}</span>
       </div>
@@ -184,7 +244,7 @@ export default function HealthForm({ onCalculate, onBack }: HealthFormProps) {
           <button key={a.value} onClick={() => setActivityLevel(a.value)}
             className={`w-full text-left px-4 py-3 rounded-xl transition-all duration-150 active:scale-95 min-h-[44px] ${activityLevel === a.value ? 'bg-primary text-primary-foreground btn-glow' : 'glass-card text-foreground hover:border-primary/40'}`}>
             <span className="font-semibold">{a.label}</span>
-            <span className="text-sm opacity-75 ml-2">— {a.desc}</span>
+            <span className="text-sm opacity-75 ml-2">{a.desc}</span>
           </button>
         ))}
       </div>
@@ -210,8 +270,8 @@ export default function HealthForm({ onCalculate, onBack }: HealthFormProps) {
       <div className="flex items-end justify-center gap-2">
         <input type="number"
           value={waistUnit === 'metric' ? waistCm : waistIn}
-          onChange={e => waistUnit === 'metric' ? setWaistCm(e.target.value) : setWaistIn(e.target.value)}
-          placeholder={waistUnit === 'metric' ? '80' : '32'}
+          onChange={e => waistUnit === 'metric' ? handleWaistCmChange(e.target.value) : handleWaistInChange(e.target.value)}
+          placeholder="0"
           className="w-28 text-center text-3xl font-mono font-bold bg-secondary border border-border rounded-xl py-3 px-4 text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-all" />
         <span className="text-muted-foreground pb-3">{waistUnit === 'metric' ? 'cm' : 'in'}</span>
       </div>

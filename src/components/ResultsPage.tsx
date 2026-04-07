@@ -16,29 +16,55 @@ export default function ResultsPage({ inputs, results, onHome }: ResultsPageProp
 
   const handleDownload = async () => {
     if (!reportRef.current || typeof html2canvas === 'undefined') return;
-    const canvas = await html2canvas(reportRef.current, { backgroundColor: '#0a0f1a', scale: 2 });
+    const canvas = await html2canvas(reportRef.current, {
+      backgroundColor: '#0a0f1a',
+      scale: 2,
+      width: reportRef.current.scrollWidth,
+      height: reportRef.current.scrollHeight,
+      windowWidth: reportRef.current.scrollWidth,
+      windowHeight: reportRef.current.scrollHeight,
+      scrollX: 0,
+      scrollY: 0,
+      useCORS: true,
+    });
+
+    // Create 9:16 portrait canvas
+    const targetRatio = 9 / 16;
+    const srcW = canvas.width;
+    const srcH = canvas.height;
+    const portraitW = Math.max(srcW, Math.round(srcH * targetRatio));
+    const portraitH = Math.max(srcH, Math.round(portraitW / targetRatio));
+
+    const finalCanvas = document.createElement('canvas');
+    finalCanvas.width = portraitW;
+    finalCanvas.height = portraitH;
+    const ctx = finalCanvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.fillStyle = '#0a0f1a';
+    ctx.fillRect(0, 0, portraitW, portraitH);
+    const offsetX = Math.round((portraitW - srcW) / 2);
+    const offsetY = Math.round((portraitH - srcH) / 2);
+    ctx.drawImage(canvas, offsetX, offsetY);
+
     const link = document.createElement('a');
-    link.download = 'BodyMatrix_Report.png';
-    link.href = canvas.toDataURL();
+    link.download = 'BodyMatrix_Report.jpg';
+    link.href = finalCanvas.toDataURL('image/jpeg', 0.95);
     link.click();
   };
 
   const delay = (i: number) => ({ animationDelay: `${i * 100}ms`, opacity: 0, animationFillMode: 'forwards' as const });
 
-  // BMI gauge position (0-40 scale)
   const bmiPos = Math.min(Math.max(results.bmi, 10), 40);
   const bmiPercent = ((bmiPos - 10) / 30) * 100;
 
-  // Water fill percent (out of 4L max)
   const waterPercent = Math.min((results.waterLiters / 4) * 100, 100);
 
-  // Macros total
   const macroTotal = results.proteinCal + results.fatCal + results.carbsCal;
   const proteinPct = macroTotal > 0 ? (results.proteinCal / macroTotal) * 100 : 33;
   const fatPct = macroTotal > 0 ? (results.fatCal / macroTotal) * 100 : 33;
   const carbsPct = macroTotal > 0 ? (results.carbsCal / macroTotal) * 100 : 34;
 
-  // IBW range bar
   const ibwMin = results.ibwLow;
   const ibwMax = results.ibwHigh;
   const ibwRange = ibwMax * 1.4;
@@ -75,7 +101,6 @@ export default function ResultsPage({ inputs, results, onHome }: ResultsPageProp
                 results.bmiCategory === 'Overweight' ? 'bg-warning/20 text-warning' : 'bg-danger/20 text-danger'
               }`}>{results.bmiCategory}</span>
             </div>
-            {/* Gauge */}
             <div className="relative h-4 rounded-full overflow-hidden">
               <div className="absolute inset-0 flex">
                 <div className="h-full bg-info/60" style={{ width: '28.3%' }} />
@@ -121,7 +146,7 @@ export default function ResultsPage({ inputs, results, onHome }: ResultsPageProp
             </span>
           </div>
 
-          {/* LBM - Donut */}
+          {/* LBM */}
           <div className="glass-card p-5 space-y-3 animate-fade-up" style={delay(5)}>
             <div className="flex items-center gap-2">
               <Brain className="w-5 h-5 text-primary" />
@@ -226,7 +251,7 @@ export default function ResultsPage({ inputs, results, onHome }: ResultsPageProp
             <div className="glass-card p-5 space-y-3 animate-fade-up" style={delay(9)}>
               <div className="flex items-center gap-2">
                 <Ruler className="w-5 h-5 text-primary" />
-                <h3 className="font-heading text-sm font-bold text-foreground">Waist-to-Height Ratio</h3>
+                <h3 className="font-heading text-sm font-bold text-foreground">Waist to Height Ratio</h3>
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="metric-value">{results.whr}</span>

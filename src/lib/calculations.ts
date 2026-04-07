@@ -150,13 +150,13 @@ function generateHealthTip(bmiCategory: string, goal: string, activity: string):
     return "Your BMI suggests you're underweight. Focus on nutrient-dense meals with adequate protein and healthy fats to build a stronger foundation. Consider consulting a nutritionist for a personalized plan.";
   }
   if (bmiCategory === 'Normal' && goal === 'gain') {
-    return "Your BMI is in the normal range — great foundation! To build muscle efficiently, hit your protein targets daily and stay consistent with progressive resistance training.";
+    return "Your BMI is in the normal range, which is a great foundation! To build muscle efficiently, hit your protein targets daily and stay consistent with progressive resistance training.";
   }
   if (bmiCategory === 'Normal' && goal === 'lose') {
     return "You're already at a healthy weight. A slight caloric deficit combined with strength training will help you lean out while preserving muscle mass.";
   }
   if (bmiCategory === 'Normal') {
-    return "Your BMI is in the healthy range — keep it up! Maintain your current habits and focus on consistent hydration and balanced macros for long-term wellness.";
+    return "Your BMI is in the healthy range, keep it up! Maintain your current habits and focus on consistent hydration and balanced macros for long-term wellness.";
   }
   if (bmiCategory === 'Overweight' && activity === 'sedentary') {
     return "Your BMI is slightly above the normal range. Even light daily activity like walking 30 minutes can make a significant difference. Pair it with mindful eating for best results.";
@@ -164,7 +164,7 @@ function generateHealthTip(bmiCategory: string, goal: string, activity: string):
   if (bmiCategory === 'Overweight') {
     return "Your BMI is in the overweight range, but your active lifestyle is a strong advantage. Focus on hitting your calorie and protein targets to optimize your body composition.";
   }
-  return "Your BMI indicates obesity, but every journey starts with a single step. Focus on sustainable changes — small caloric deficits, regular movement, and adequate hydration will compound over time.";
+  return "Your BMI indicates obesity, but every journey starts with a single step. Focus on sustainable changes like small caloric deficits, regular movement, and adequate hydration. These will compound over time.";
 }
 
 export const ACTIVITY_LABELS: Record<string, string> = {
