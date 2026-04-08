@@ -105,3 +105,15 @@
     @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent;
   }
 }
+/* --- SCIENCE FAIR EMERGENCY FIX --- */
+/* This hides the Lovable/GPT Engineer edit bar and badge */
+#gpt-engineer-help, 
+#lovable-tagger-root, 
+.lovable-badge, 
+[data-lovable-tagger],
+[class*="lovable"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
